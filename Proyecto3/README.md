@@ -64,6 +64,10 @@ Por defecto, `mock` genera un resumen determinista que permite repetir pruebas y
 
 ## Empaquetado y despliegue
 
+El dashboard y la API están desplegados en el plan gratuito de Render con el resumen en modo `mock`. Tras un periodo de inactividad, la primera visita puede tardar alrededor de un minuto. [Dashboard público](https://dsia-proyecto3-jorge-montoyo.onrender.com/) · [Estado del servicio](https://dsia-proyecto3-jorge-montoyo.onrender.com/health).
+
+### Ejecutar el contenedor en local
+
 Ejecuta estos comandos desde la **raíz del repositorio del alumno**, donde están `Proyecto2` y `Proyecto3`:
 
 ```sh
