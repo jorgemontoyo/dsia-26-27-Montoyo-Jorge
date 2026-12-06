@@ -1,0 +1,15 @@
+**
+!Proyecto2/
+!Proyecto2/Datos.csv
+!Proyecto2/requirements.txt
+!Proyecto2/sleep_app/
+!Proyecto2/sleep_app/*.py
+!Proyecto3/
+!Proyecto3/requirements.txt
+!Proyecto3/sleep_web/
+!Proyecto3/sleep_web/*.py
+!Proyecto3/sleep_web/templates/
+!Proyecto3/sleep_web/templates/*.html
+!Proyecto3/sleep_web/static/
+!Proyecto3/sleep_web/static/*.js
+!Proyecto3/sleep_web/static/*.css

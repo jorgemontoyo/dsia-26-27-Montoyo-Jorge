@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panel de datos y predicción de deuda de sueño.">
+  <title>Hábitos nocturnos · Proyecto III</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+  <script defer src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell navigation">
+      <a class="brand" href="/">Hábitos nocturnos</a>
+      <nav aria-label="Secciones">
+        <a href="#datos">Datos</a>
+        <a href="#prediccion">Predicción</a>
+        <a href="#modelo">Modelo</a>
+      </nav>
+      <span class="service-status" id="health" role="status">Conectando…</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="heading">
+      <p class="eyebrow">DSIA / Proyecto III</p>
+      <h1 id="heading">Deuda de sueño</h1>
+      <p>Explora los hábitos nocturnos del dataset y estima la categoría de deuda de sueño a partir de datos disponibles antes de dormir.</p>
+    </section>
+    <noscript><p class="notice">Activa JavaScript para consultar los datos y usar el formulario.</p></noscript>
+    <p class="notice" id="load-error" role="alert" hidden></p>
+
+    <section id="datos" aria-labelledby="data-title">
+      <h2 id="data-title">Datos del estudio</h2>
+      <dl class="stats">
+        <div><dt>Registros</dt><dd id="total-rows">—</dd></div>
+        <div><dt>Variables del modelo</dt><dd id="total-features">—</dd></div>
+        <div><dt>Mediana de uso del móvil</dt><dd id="median-phone">—</dd></div>
+      </dl>
+      <div class="columns">
+        <article class="card">
+          <h3>Categorías observadas</h3>
+          <p>Distribución de las etiquetas en el CSV.</p>
+          <ul id="distribution" class="bars" aria-label="Distribución de categorías observadas"></ul>
+        </article>
+        <article class="card">
+          <h3>Análisis de una muestra</h3>
+          <p>Compara las categorías predichas por el modelo para una muestra reproducible del histórico.</p>
+          <form id="batch-form">
+            <label for="limit">Tamaño de la muestra</label>
+            <div class="actions">
+              <select id="limit" name="limit">
+                <option value="50">50 registros</option>
+                <option value="100" selected>100 registros</option>
+                <option value="250">250 registros</option>
+                <option value="500">500 registros</option>
+              </select>
+              <button type="submit">Analizar muestra</button>
+            </div>
+          </form>
+          <p id="batch-status" role="status" hidden></p>
+          <div class="result" id="batch-result" hidden>
+            <ul id="batch-distribution" class="bars" aria-label="Distribución de categorías predichas"></ul>
+            <p id="batch-summary"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="prediccion" aria-labelledby="prediction-title">
+      <h2 id="prediction-title">Predicción individual</h2>
+      <div class="card">
+        <p>Introduce tus datos o carga un ejemplo del dataset para probar el modelo.</p>
+        <form id="prediction-form">
+          <div class="form-grid">
+            {% for field in fields %}
+              <label for="{{ field.name }}">
+                {{ field.label }}{% if field.unit %} <span>({{ field.unit }})</span>{% endif %}
+                {% if field.options %}
+                  <select id="{{ field.name }}" name="{{ field.name }}" required>
+                    <option value="">Selecciona una opción</option>
+                    {% for value, label in field.options %}
+                      <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <input id="{{ field.name }}" name="{{ field.name }}" type="number" min="0"
+                    {% if field.maximum is not none %}max="{{ field.maximum }}"{% endif %} step="any" required>
+                {% endif %}
+              </label>
+            {% endfor %}
+          </div>
+          <div class="actions">
+            <button type="submit">Predecir categoría</button>
+            <button type="button" class="secondary" id="load-example">Cargar ejemplo</button>
+          </div>
+        </form>
+        <p class="result" id="prediction-result" role="status" hidden></p>
+        <p class="note">Uso educativo. Las categorías proceden del dataset y la predicción tiene un propósito ilustrativo.</p>
+      </div>
+    </section>
+
+    <section id="modelo" aria-labelledby="model-title">
+      <h2 id="model-title">Evaluación del modelo</h2>
+      <div class="card">
+        <p id="evaluation-caption">Random Forest frente a la referencia de clase mayoritaria.</p>
+        <div class="table-wrap">
+          <table aria-label="Resultados de evaluación" aria-describedby="evaluation-caption">
+            <thead><tr><th scope="col">Método</th><th scope="col">Accuracy</th><th scope="col">F1 macro</th></tr></thead>
+            <tbody id="metrics"></tbody>
+          </table>
+          <table aria-label="Resultados por categoría">
+            <thead><tr><th scope="col">Categoría</th><th scope="col">Precisión</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">Casos</th></tr></thead>
+            <tbody id="per-class"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">Proyecto III de Desarrollo de Soluciones de IA</footer>
+</body>
+</html>

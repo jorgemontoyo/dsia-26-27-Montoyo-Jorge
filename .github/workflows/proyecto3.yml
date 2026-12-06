@@ -1,0 +1,60 @@
+name: Proyecto III
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: ${{ github.workspace }}/Proyecto2
+      SLEEP_AI_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: |
+            Proyecto2/requirements.txt
+            Proyecto3/requirements*.txt
+      - name: Instalar dependencias
+        run: python -m pip install -r Proyecto3/requirements.txt -r Proyecto3/requirements-e2e.txt
+      - name: Comprobar el Proyecto II
+        working-directory: Proyecto2
+        run: python -m pytest -q --junitxml=../proyecto2-tests.xml
+      - name: Entrenar y comprobar la API
+        working-directory: Proyecto3
+        run: |
+          python -m sleep_web.train
+          python -m pytest -q --junitxml=../proyecto3-tests.xml
+      - name: Construir y arrancar la imagen
+        run: |
+          docker build --file Proyecto3/Dockerfile --tag dsia-proyecto3 .
+          docker run --detach --name dsia-proyecto3 --publish 127.0.0.1:8000:8000 dsia-proyecto3
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
+      - name: Probar dashboard y API en Chromium
+        working-directory: Proyecto3
+        env:
+          SLEEP_SCREENSHOT: ../dashboard.png
+        run: |
+          python -m playwright install --with-deps chromium
+          python -m pytest -q e2e --junitxml=../dashboard-tests.xml
+      - name: Recoger logs del contenedor
+        if: always()
+        run: docker logs dsia-proyecto3 > dashboard-server.log 2>&1 || true
+      - name: Publicar evidencia de CI
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: evidencia-proyecto3
+          path: |
+            *-tests.xml
+            dashboard.png
+            dashboard-server.log
